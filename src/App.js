@@ -1,23 +1,57 @@
-import logo from './logo.svg';
-import './App.css';
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+
+import Signup from "./components/Signup";
+import Login from "./components/Login";
+import Navbar from "./components/Navbar";
+import AddMedicine from "./components/AddMedicine";
+import MedicineList from "./components/MedicineList";
 
 function App() {
+
+  const location = useLocation();
+
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+  const showNavbar =
+    loggedInUser &&
+    location.pathname !== "/" &&
+    location.pathname !== "/signup";
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+
+      {showNavbar && <Navbar />}
+
+      <Routes>
+
+        <Route path="/" element={<Login />} />
+
+        <Route path="/signup" element={<Signup />} />
+
+        <Route
+          path="/add"
+          element={
+            loggedInUser ? (
+              <AddMedicine />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/medicines"
+          element={
+            loggedInUser ? (
+              <MedicineList />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+      </Routes>
+
     </div>
   );
 }
